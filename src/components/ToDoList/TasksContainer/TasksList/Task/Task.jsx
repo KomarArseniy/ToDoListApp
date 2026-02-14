@@ -1,85 +1,33 @@
-import { useContext } from "react";
-import { ToDoListContext } from "@components/ToDoList/ToDoListContext.jsx"
-import { TasksListContext } from "../TasksListContext.jsx"
+import { useState } from "react";
+import { useTasksDispatch } from "@components/ToDoList/ToDoListContext.jsx"
 import styles from "./Task.module.scss";
 
 export default function Task({ task }) {
-    const {
-        onTaskChange, deleteTask, onToggleTask
-    } = useContext(ToDoListContext);
-
-    const {
-        editText, setEditText,
-        editingId, setEditingId,
-    } = useContext(TasksListContext);
-
-    function onStartEditing(task) {
-        setEditingId(task.id);
-        setEditText(task.text);
-    }
+    const dispatch = useTasksDispatch();
+    const [isEditing, setIsEditing] = useState(false);
+    const [currentTaskText, setCurrentTaskText] = useState('');
 
     function saveEdit(taskId) {
-        if (editText.trim()) {
-            onTaskChange({id : taskId, text: editText});
+        if (currentTaskText.trim()) {
+            dispatch({
+                type: 'edit_task',
+                payload: {id : taskId, newText: currentTaskText.trim() }
+            });
         } else {
-            deleteTask(taskId);
+            dispatch({
+                type: 'delete_task',
+                payload: {id : taskId}
+            });
         }
-        setEditingId(null);
-        setEditText('');
+        setIsEditing(false);
     }
 
-    function cancelEdit() {
-        setEditingId(null);
-        setEditText('');
+    function startEditing() {
+        setIsEditing(true);
+        setCurrentTaskText(task.text);
     }
 
-    let innerCode = null;
-
-    if (editingId === task.id) {
-        innerCode = (
-            <>
-                <input
-                    type="text"
-                    onChange={(e) => setEditText(e.target.value)}
-                    onBlur = {() => saveEdit(task.id) }
-                    onKeyDown = {(e) => {
-                        if (e.key === "Enter") saveEdit(task.id)
-                        }
-                    }
-                    value={editText}
-                    className={styles.taskInput}
-                />
-                <div className={styles.editingButtons}>
-                    <button
-                        className={styles.editButton}
-                        onClick={() => saveEdit(task.id)}
-                    >
-                        ✓
-                    </button>
-                    <button
-                        className={styles.editButton}
-                        onMouseDown={() => cancelEdit()}
-                    >
-                        ✕
-                    </button>
-                </div>
-            </>
-        )
-    }
-    else {
-        innerCode = (
-            <>
-                <input
-                    type="text"
-                    onClick={() => onStartEditing(task)}
-                    readOnly
-                    value={task.text}
-                    className={task.isChecked ? styles.taskInput + ' ' + styles.taskInputChecked : styles.taskInput}
-                />
-                <span className={styles.taskDeleteButton} onClick={() => deleteTask(task.id)}></span>
-            </>
-        )
-    }
+    const computedClassName =task.isChecked ? styles.taskInput + ' ' + styles.taskInputChecked : styles.taskInput
 
     return (
         <li className={styles.listElement}>
@@ -88,10 +36,48 @@ export default function Task({ task }) {
                     type="checkbox"
                     className={styles.checkboxInput}
                     checked={task.isChecked}
-                    onChange={() => onToggleTask(task)}
+                    onChange={() => dispatch({type: "toggle", payload: { id : task.id}})}
                 />
             </label>
-            {innerCode}
+            {!isEditing ? (
+                <>
+                    <p className={computedClassName} onClick={() => startEditing()}>{task.text}</p>
+                    <span
+                        className={styles.taskDeleteButton}
+                        onClick={() => dispatch({type: "delete_task", payload: { id : task.id}})
+                    }>
+                    </span>
+                </>
+            ) : (
+                <>
+                    <input
+                        onBlur={() => saveEdit(task.id)}
+                        onKeyDown = {(e) => {
+                                if (e.key === "Enter") {saveEdit(task.id)}
+                                else if (e.key === "Escape") { setIsEditing(false) }
+                            }
+                        }
+                        onChange={(e) => setCurrentTaskText(e.target.value)}
+                        className={styles.taskInput}
+                        autoFocus
+                        value={currentTaskText}
+                    />
+                    <div className={styles.editingButtons}>
+                        <button
+                            className={styles.editButton}
+                            onClick={() => saveEdit(task.id)}
+                        >
+                            ✓
+                        </button>
+                        <button
+                            className={styles.editButton}
+                            onMouseDown={() => setIsEditing(false)}
+                        >
+                            ✕
+                        </button>
+                    </div>
+                </>
+            )}
         </li>
     )
 }

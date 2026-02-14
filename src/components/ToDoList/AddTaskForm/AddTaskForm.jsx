@@ -1,13 +1,18 @@
 import styles from "./AddTaskForm.module.scss"
+import { useTasksDispatch } from "../ToDoListContext.jsx"
 import {useState} from "react";
 
-export default function AddTaskForm({onAddTask}) {
-    const [inputValue, setInputValue] = useState('')
+export default function AddTaskForm() {
+    const [inputValue, setInputValue] = useState('');
+    const dispatch = useTasksDispatch();
 
     function handleSubmit(e) {
         e.preventDefault();
         if (inputValue.trim()) {
-            onAddTask(inputValue);
+            dispatch({
+                type: 'add',
+                payload: {text : inputValue}
+            });
             setInputValue('');
         }
     }

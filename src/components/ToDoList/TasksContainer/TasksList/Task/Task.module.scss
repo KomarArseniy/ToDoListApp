@@ -1,6 +1,8 @@
 @use "@helpers" as *;
 
 .taskInput {
+  display: flex;
+  align-items: center;
   width: 100%;
   border: 1px solid #D9D9D9;
   border-radius: rem(8);

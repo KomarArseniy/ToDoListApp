@@ -1,17 +1,24 @@
 import styles from "./SearchTaskForm.module.scss"
+import { useTasksDispatch } from "@components/ToDoList/ToDoListContext.jsx";
 import {useState} from "react";
 
-export default function SearchTaskForm({onSearchTask, onCancelSearch}) {
+export default function SearchTaskForm() {
     const [inputValue, setInputValue] = useState('')
+    const dispatch = useTasksDispatch()
 
     function handleClick() {
         setInputValue('')
-        onCancelSearch()
+        dispatch({
+            type: 'cancel_search'
+        })
     }
 
     function onChange(e) {
         setInputValue(e.target.value);
-        onSearchTask(e.target.value);
+        dispatch({
+            type: 'search',
+            payload: {searchText : e.target.value}
+        })
     }
 
     return (
