@@ -1,22 +1,27 @@
 import { useState } from "react";
-import { useTasksDispatch } from "@components/ToDoList/ToDoListContext.jsx"
+import { useTasksDispatch } from "@components/ToDoList/ToDoListContext"
 import styles from "./Task.module.scss";
+import type {Task} from '../../../types'
 
-export default function Task({ task }) {
+interface TaskProps {
+    task: Task
+}
+
+export default function Task({ task}: TaskProps) {
     const dispatch = useTasksDispatch();
     const [isEditing, setIsEditing] = useState(false);
     const [currentTaskText, setCurrentTaskText] = useState('');
 
-    function saveEdit(taskId) {
+    function saveEdit(taskId : number ) {
         if (currentTaskText.trim()) {
             dispatch({
-                type: 'edit_task',
-                payload: {id : taskId, newText: currentTaskText.trim() }
+                type: 'EDIT',
+                payload: {id : taskId, text: currentTaskText.trim() }
             });
         } else {
             dispatch({
-                type: 'delete_task',
-                payload: {id : taskId}
+                type: 'DELETE',
+                payload: taskId
             });
         }
         setIsEditing(false);
@@ -27,7 +32,7 @@ export default function Task({ task }) {
         setCurrentTaskText(task.text);
     }
 
-    const computedClassName =task.isChecked ? styles.taskInput + ' ' + styles.taskInputChecked : styles.taskInput
+    const computedClassName = task.isCompleted ? styles.taskInput + ' ' + styles.taskInputChecked : styles.taskInput
 
     return (
         <li className={styles.listElement}>
@@ -35,8 +40,8 @@ export default function Task({ task }) {
                 <input
                     type="checkbox"
                     className={styles.checkboxInput}
-                    checked={task.isChecked}
-                    onChange={() => dispatch({type: "toggle", payload: { id : task.id}})}
+                    checked={task.isCompleted}
+                    onChange={() => dispatch({type: "TOGGLE", payload:  task.id})}
                 />
             </label>
             {!isEditing ? (
@@ -44,7 +49,7 @@ export default function Task({ task }) {
                     <p className={computedClassName} onClick={() => startEditing()}>{task.text}</p>
                     <span
                         className={styles.taskDeleteButton}
-                        onClick={() => dispatch({type: "delete_task", payload: { id : task.id}})
+                        onClick={() => dispatch({type: "DELETE", payload: task.id})
                     }>
                     </span>
                 </>

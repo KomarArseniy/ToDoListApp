@@ -1,5 +1,5 @@
 import styles from "./TasksHeader.module.scss"
-import {useTasks, useTasksDispatch} from "@components/ToDoList/ToDoListContext.jsx";
+import {useTasks, useTasksDispatch} from "@components/ToDoList/ToDoListContext";
 
 export default function TasksHeader() {
     const dispatch = useTasksDispatch();
@@ -8,11 +8,11 @@ export default function TasksHeader() {
     function deleteTasks() {
         if (isSearching) {
             dispatch({
-                type: 'delete_all_found_tasks'
+                type: 'DELETE_ALL_FOUND'
             })
         } else {
             dispatch({
-                type: 'delete_all_tasks'
+                type: 'DELETE_ALL',
             })
         }
     }

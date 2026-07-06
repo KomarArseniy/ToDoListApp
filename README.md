@@ -1,32 +1,36 @@
+<div align="center">
+
 # 📝 To-Do List
 
-A simple task management application built with React. Add, edit, search, and delete tasks easily.
+### Простое и элегантное приложение для управления задачами
 
-## 🚀 Quick Start
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![SCSS](https://img.shields.io/badge/SCSS-CC6699?style=for-the-badge&logo=sass&logoColor=white)
 
-git clone <repository>
-npm install
-npm run dev
+**Добавляйте, редактируйте, ищите и удаляйте задачи всего в пару кликов.**
 
-Open `http://localhost:5173`
+[🚀 Быстрый старт](#-быстрый-старт) • [🎮 Использование](#-использование) • [🛠 Технологии](#-технологии)
 
-## 🛠 Technologies
+</div>
 
-- **React** + **Vite** — fast development
-- **SCSS Modules** — styling
-- **Context API** — state management
+---
 
-## 🎮 How to Use
+## ✨ Особенности
 
-1. **Add task** — type text and press Enter
-2. **Mark as complete** — click the checkbox
-3. **Edit task** — click on the task text
-4. **Search** — type in the search field
-5. **Delete** — delete button or remove all tasks
+*   **➕ Добавление задач** — быстрый ввод с клавиатуры.
+*   **✏️ Редактирование** — клик по тексту задачи для изменения.
+*   **✅ Управление статусом** — отмечайте задачи как выполненные.
+*   **🔍 Поиск** — мгновенная фильтрация по списку задач.
+*   **🗑 Удаление** — кнопка для каждой задачи или массовое удаление всех.
 
-## 📦 Commands
+---
 
-npm run dev      # Start development server
-npm run build    # Build for production
-npm run preview  # Preview production build
-npm run lint     # Code linting
+## 🚀 Быстрый старт
+
+Следуйте этим инструкциям, чтобы запустить проект локально.
+
+1.  **Клонируйте репозиторий:**
+    ```bash
+    git clone https://github.com/your-username/your-repo.git

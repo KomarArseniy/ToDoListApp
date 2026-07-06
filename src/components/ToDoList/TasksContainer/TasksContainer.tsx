@@ -1,6 +1,6 @@
 import styles from "./TasksContainer.module.scss"
-import TasksHeader from "./TasksHeader/TasksHeader.jsx"
-import TasksList from "./TasksList/TasksList.jsx"
+import TasksHeader from "./TasksHeader/TasksHeader"
+import TasksList from "./TasksList/TasksList"
 
 export default function TasksContainer() {
     return (

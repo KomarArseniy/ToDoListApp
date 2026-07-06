@@ -1,5 +1,5 @@
 import styles from "./SearchTaskForm.module.scss"
-import { useTasksDispatch } from "@components/ToDoList/ToDoListContext.jsx";
+import { useTasksDispatch } from "@components/ToDoList/ToDoListContext";
 import {useState} from "react";
 
 export default function SearchTaskForm() {
@@ -9,20 +9,20 @@ export default function SearchTaskForm() {
     function handleClick() {
         setInputValue('')
         dispatch({
-            type: 'cancel_search'
+            type: 'CANCEL_SEARCH'
         })
     }
 
-    function onChange(e) {
+    function onChange(e : React.ChangeEvent<HTMLInputElement>) {
         setInputValue(e.target.value);
         dispatch({
-            type: 'search',
-            payload: {searchText : e.target.value}
+            type: 'SEARCH',
+            payload: e.target.value
         })
     }
 
     return (
-        <form className={styles.searchForm} onSubmit={(e) => e.preventDefault()}>
+        <form className={styles.searchForm} onSubmit={(e :React.SubmitEvent<HTMLFormElement>) => e.preventDefault()}>
             <input
                 type="text"
                 value={inputValue}

@@ -1,23 +1,43 @@
-import {createContext, useContext, useReducer} from "react";
+import {createContext, useContext, useReducer, type ReactNode, type Dispatch} from "react";
+import type {Task, ToDoState, Action} from "./types";
 
-const TasksContext = createContext(null);
-const TasksDispatchContext = createContext(null);
+interface TasksContextValue  {
+    isSearching: boolean
+    tasksToDisplay: Task[];
+}
+
+
+const TasksContext = createContext<TasksContextValue | null>(null);
+const TasksDispatchContext = createContext<Dispatch<Action> | null >(null);
 
 export function useTasks() {
-    return useContext(TasksContext);
+    const context = useContext(TasksContext);
+    if (!context) {
+        throw new Error("useTasks must be used within the context");
+    }
+    return context;
 }
 
 export function useTasksDispatch() {
-    return useContext(TasksDispatchContext);
+    const context = useContext(TasksDispatchContext);
+    if (!context) {
+        throw new Error("useTasksDispatch must be used within the context");
+    }
+    return context;
 }
 
-export function ToDoListProvider({children}) {
+interface ToDoListProviderProps {
+    children : ReactNode
+}
+
+export function ToDoListProvider({children} : ToDoListProviderProps) {
     const [state, dispatch] = useReducer(tasksReducer, initialState);
 
     const tasksToDisplay = state.isSearching ? state.searchTasks : state.tasks;
+    const isSearching = state.isSearching;
 
     return (
-        <TasksContext.Provider value={{...state, tasksToDisplay}}>
+        <TasksContext.Provider value={{isSearching, tasksToDisplay}}>
             <TasksDispatchContext.Provider value={dispatch}>
                 {children}
             </TasksDispatchContext.Provider>
@@ -25,21 +45,21 @@ export function ToDoListProvider({children}) {
     )
 }
 
-function tasksReducer(state, action) {
+function tasksReducer(state: ToDoState, action : Action) : ToDoState {
 
     switch (action.type) {
-        case 'add' : {
+        case 'ADD' : {
             return {
                 ...state,
                 tasks: [...state.tasks, {
                     id: Date.now(),
-                    text: action.payload.text,
-                    isChecked: false
+                    text: action.payload,
+                    isCompleted: false
                 }]
             }
         }
-        case 'delete_task' : {
-            const { id } = action.payload;
+        case 'DELETE' : {
+            const id = action.payload;
             return {
                 ...state,
                 tasks : state.tasks.filter(task => task.id !== id),
@@ -48,10 +68,10 @@ function tasksReducer(state, action) {
                     : state.searchTasks
             }
         }
-        case "delete_all_tasks" : {
+        case "DELETE_ALL" : {
             return initialState;
         }
-        case 'delete_all_found_tasks' : {
+        case 'DELETE_ALL_FOUND' : {
             if (!state.isSearching || state.searchTasks.length === 0)
                 return state;
 
@@ -64,19 +84,19 @@ function tasksReducer(state, action) {
             }
 
         }
-        case 'toggle' : {
-            const { id } = action.payload;
+        case 'TOGGLE' : {
+            const  id  = action.payload;
 
             const updatedTasks = state.tasks.map(task =>
                 task.id === id
-                    ? {...task, isChecked : !task.isChecked}
+                    ? {...task, isCompleted : !task.isCompleted}
                     : task
             );
 
             const updatedSearchTasks = state.isSearching
                 ? state.searchTasks.map(task =>
                     task.id === id
-                        ? {...task, isChecked : !task.isChecked}
+                        ? {...task, isCompleted : !task.isCompleted}
                         : task
                   )
                 : state.searchTasks
@@ -86,8 +106,8 @@ function tasksReducer(state, action) {
                 searchTasks : updatedSearchTasks
             }
         }
-        case 'search' : {
-            const { searchText } = action.payload;
+        case 'SEARCH' : {
+            const searchText  = action.payload;
             const trimmedText = searchText.trim();
 
             if (!trimmedText) {
@@ -107,26 +127,26 @@ function tasksReducer(state, action) {
                 isSearching: true
             }
         }
-        case 'cancel_search' : {
+        case 'CANCEL_SEARCH' : {
             return {
                 ...state,
                 isSearching: false,
                 searchTasks: []
             }
         }
-        case 'edit_task' : {
-            const {id, newText } = action.payload;
-            const updateTaskText = (tasks) =>
+        case 'EDIT' : {
+            const {id, text } = action.payload;
+            const updateTasks  = (tasks: Task[]) : Task[] =>
                 tasks.map(task =>
-                    task.id === id ? { ...task, text: newText } : task
+                    task.id === id ? { ...task, text: text } : task
                 );
 
 
             return {
                 ...state,
-                tasks : updateTaskText(state.tasks),
+                tasks : updateTasks(state.tasks),
                 searchTasks: state.isSearching
-                    ? updateTaskText(state.searchTasks)
+                    ? updateTasks(state.searchTasks)
                     : state.searchTasks
             }
         }
@@ -134,8 +154,8 @@ function tasksReducer(state, action) {
     }
 }
 
-const initialState = {
+const initialState : ToDoState = {
     tasks : [],
     isSearching : false,
-    searchTasks :[]
+    searchTasks : []
 };

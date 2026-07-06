@@ -5,6 +5,7 @@ import path from 'path';
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  base: 'to-do-list',
   resolve: {
     alias: {
       '@': path.resolve('./src'),
